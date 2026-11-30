@@ -72,7 +72,14 @@ export type CapeItemId = 'none' | 'backpack';
 export type ArmorItemId = 'none' | 'fiber_tunic' | 'leather_armor';
 export type HeadItemId = 'none' | 'hood';
 export type OffhandItemId = 'none' | 'bark_shield';
-export type MainhandItemId = 'none' | 'stone_axe' | 'pickaxe' | 'primitive_spear';
+export type MainhandItemId =
+  | 'none'
+  | 'stone_axe'
+  | 'pickaxe'
+  | 'primitive_spear'
+  | 'flint_dagger'
+  | 'fiber_sling'
+  | 'wooden_club';
 
 export interface EquipmentState {
   cape: CapeItemId;

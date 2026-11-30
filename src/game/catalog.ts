@@ -93,6 +93,8 @@ export interface ItemDef {
   requiredToolId?: string;
   masteryTarget?: number;
   masteryBonusText?: string;
+  /** Família de perícia de arma a que este item pertence (para treinamento no Boneco de Treino) */
+  weaponFamily?: WeaponFamilyId;
 }
 
 export const ITEMS: Record<string, ItemDef> = {
@@ -267,6 +269,46 @@ export const ITEMS: Record<string, ItemDef> = {
     equipSlot: 'mainhand',
     paperDollId: 'primitive_spear',
     maxDurability: 60,
+    weaponFamily: 'spears',
+  },
+  flint_dagger: {
+    id: 'flint_dagger',
+    name: 'Adaga de Sílex',
+    category: 'equipment',
+    description: 'Adaga curta de sílex para combate corpo a corpo.',
+    iconPath: '/assets/icons/Weapon & Tool/Knife.png',
+    stackable: false,
+    maxStack: 1,
+    equipSlot: 'mainhand',
+    paperDollId: 'flint_dagger',
+    maxDurability: 60,
+    weaponFamily: 'swords',
+  },
+  fiber_sling: {
+    id: 'fiber_sling',
+    name: 'Funda de Fibra',
+    category: 'equipment',
+    description: 'Funda trançada de fibra vegetal para ataques à distância.',
+    iconPath: '/assets/icons/Weapon & Tool/Wooden Staff.png',
+    stackable: false,
+    maxStack: 1,
+    equipSlot: 'mainhand',
+    paperDollId: 'fiber_sling',
+    maxDurability: 60,
+    weaponFamily: 'bows',
+  },
+  wooden_club: {
+    id: 'wooden_club',
+    name: 'Clava de Madeira',
+    category: 'equipment',
+    description: 'Clava simples de madeira para golpes contundentes.',
+    iconPath: '/assets/icons/Weapon & Tool/Wooden Staff.png',
+    stackable: false,
+    maxStack: 1,
+    equipSlot: 'mainhand',
+    paperDollId: 'wooden_club',
+    maxDurability: 60,
+    weaponFamily: 'clubs',
   },
   bark_shield: {
     id: 'bark_shield',
@@ -426,6 +468,49 @@ export const RECIPES: readonly RecipeDef[] = [
     masteryBonusText: '+5% de chance de não gastar durabilidade ao minerar.',
   },
 
+  // --- Receitas de Armas Primitivas (Carpintaria & Ferraria - Bancada) ---
+  {
+    id: 'recipe_flint_dagger',
+    outputItemId: 'flint_dagger',
+    outputAmount: 1,
+    vocation: 'smithing',
+    station: 'workbench',
+    ingredients: [
+      { itemId: 'chipped_blade', amount: 1 },
+      { itemId: 'wooden_handle', amount: 1 },
+      { itemId: 'fiber_rope', amount: 1 },
+    ],
+    masteryTarget: 30,
+    masteryBonusText: '+5% de precisão em combate corpo a corpo.',
+  },
+  {
+    id: 'recipe_fiber_sling',
+    outputItemId: 'fiber_sling',
+    outputAmount: 1,
+    vocation: 'carpentry',
+    station: 'workbench',
+    ingredients: [
+      { itemId: 'fiber_rope', amount: 2 },
+      { itemId: 'plant_fiber', amount: 1 },
+    ],
+    masteryTarget: 30,
+    masteryBonusText: '+5% de alcance em ataques à distância.',
+  },
+  {
+    id: 'recipe_wooden_club',
+    outputItemId: 'wooden_club',
+    outputAmount: 1,
+    vocation: 'carpentry',
+    station: 'workbench',
+    ingredients: [
+      { itemId: 'long_stick', amount: 2 },
+      { itemId: 'raw_stone', amount: 1 },
+      { itemId: 'fiber_rope', amount: 1 },
+    ],
+    masteryTarget: 30,
+    masteryBonusText: '+5% de dano contundente.',
+  },
+
   // --- Carpintaria & Curtume (Bancada) ---
   {
     id: 'recipe_fiber_rope',
@@ -569,16 +654,18 @@ export const WEAPON_FAMILIES: readonly WeaponFamilyDef[] = [
 
 /**
  * Mapeia o item equipado na mão principal para a família de perícia de arma.
- * primitive_spear → Lanças & Hastes. Qualquer outra coisa (ferramenta, nada) → Clavas & Cajados.
+ * Lê do campo explícito `weaponFamily` do item. Qualquer item sem família definida
+ * (ferramentas, mãos livres) → Clavas & Cajados.
  */
 export function weaponFamilyForMainhand(itemId: string | null): WeaponFamilyId {
-  if (itemId === 'primitive_spear') return 'spears';
-  return 'clubs';
+  if (!itemId) return 'clubs';
+  return ITEMS[itemId]?.weaponFamily ?? 'clubs';
 }
 
 /** Retorna o alcance (em células do mundo) para interagir com o Boneco de Treino. */
 export function weaponReachCells(itemId: string | null): number {
-  return itemId === 'primitive_spear' ? 2 : 1;
+  const fam = weaponFamilyForMainhand(itemId);
+  return fam === 'spears' ? 2 : 1;
 }
 
 export interface BestiaryEntry {

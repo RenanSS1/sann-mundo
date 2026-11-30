@@ -265,100 +265,102 @@ export default function App() {
       }
 
       // --- Ciclo de Crafting ---
-      const recipe = RECIPES.find((r) => r.id === task.recipeId);
-      if (!recipe) {
-        setActiveTask(null);
-        return;
-      }
+      if (task.kind === 'craft') {
+        const recipe = RECIPES.find((r) => r.id === task.recipeId);
+        if (!recipe) {
+          setActiveTask(null);
+          return;
+        }
 
-      if (!canCraftRecipe(cur.inventory, recipe)) {
-        pushFloatingText('Materiais ou espaço insuficientes!', 'warn');
-        setActiveTask(null);
-        return;
-      }
+        if (!canCraftRecipe(cur.inventory, recipe)) {
+          pushFloatingText('Materiais ou espaço insuficientes!', 'warn');
+          setActiveTask(null);
+          return;
+        }
 
-      let nextInv = cur.inventory;
-      for (const ing of recipe.ingredients) {
-        nextInv = removeItemFromInventory(nextInv, ing.itemId, ing.amount);
-      }
+        let nextInv = cur.inventory;
+        for (const ing of recipe.ingredients) {
+          nextInv = removeItemFromInventory(nextInv, ing.itemId, ing.amount);
+        }
 
-      const outDef = ITEMS[recipe.outputItemId];
-      const masteredBefore = hasRecipeMastery(cur.journal, recipe.id);
-      const extraProc =
-        outDef.stackable && masteredBefore && Math.random() < 0.05 ? 1 : 0;
-      const totalProduced = recipe.outputAmount + extraProc;
+        const outDef = ITEMS[recipe.outputItemId];
+        const masteredBefore = hasRecipeMastery(cur.journal, recipe.id);
+        const extraProc =
+          outDef.stackable && masteredBefore && Math.random() < 0.05 ? 1 : 0;
+        const totalProduced = recipe.outputAmount + extraProc;
 
-      const addedRes = addItemToInventory(nextInv, recipe.outputItemId, totalProduced);
-      nextInv = addedRes.inventory;
+        const addedRes = addItemToInventory(nextInv, recipe.outputItemId, totalProduced);
+        nextInv = addedRes.inventory;
 
-      const prevCount = cur.journal.recipeCrafted[recipe.id] ?? 0;
-      const nextCount = prevCount + addedRes.added;
-      const justMastered = prevCount < recipe.masteryTarget && nextCount >= recipe.masteryTarget;
+        const prevCount = cur.journal.recipeCrafted[recipe.id] ?? 0;
+        const nextCount = prevCount + addedRes.added;
+        const justMastered = prevCount < recipe.masteryTarget && nextCount >= recipe.masteryTarget;
 
-      const discoveredRecipes = cur.journal.discoveredRecipes.includes(recipe.id)
-        ? cur.journal.discoveredRecipes
-        : [...cur.journal.discoveredRecipes, recipe.id];
+        const discoveredRecipes = cur.journal.discoveredRecipes.includes(recipe.id)
+          ? cur.journal.discoveredRecipes
+          : [...cur.journal.discoveredRecipes, recipe.id];
 
-      const disc = recordItemDiscovery(
-        {
-          ...cur.journal,
-          discoveredRecipes,
-          recipeCrafted: {
-            ...cur.journal.recipeCrafted,
-            [recipe.id]: nextCount,
+        const disc = recordItemDiscovery(
+          {
+            ...cur.journal,
+            discoveredRecipes,
+            recipeCrafted: {
+              ...cur.journal.recipeCrafted,
+              [recipe.id]: nextCount,
+            },
           },
-        },
-        recipe.outputItemId
-      );
-
-      let nextState: PlayerSaveState = {
-        ...cur,
-        inventory: nextInv,
-        journal: disc.journal,
-      };
-      const xpRes = applyVocationXp(nextState, recipe.vocation, 1);
-      nextState = xpRes.next;
-      saveRef.current = nextState;
-      setSave(nextState);
-
-      pushFloatingText('+1 XP', 'xp', -22);
-      pushFloatingText(`+${addedRes.added} ${outDef.name}`, 'loot', 22);
-
-      if (xpRes.generalLeveledUp) {
-        pushFloatingText(`Nível Geral ${nextState.generalLevel}! (+10 HP Máx)`, 'gold', 0);
-      }
-
-      for (const newItemId of disc.newlyDiscoveredItems) {
-        const dItem = ITEMS[newItemId];
-        pushDiscoveryToast(
-          `Novo Item: ${dItem.name}`,
-          disc.newlyRevealedRecipes.length > 0
-            ? `${disc.newlyRevealedRecipes.length} nova(s) receita(s) revelada(s)!`
-            : 'Registrado no Diário do Conhecimento (J).',
-          newItemId
+          recipe.outputItemId
         );
+
+        let nextState: PlayerSaveState = {
+          ...cur,
+          inventory: nextInv,
+          journal: disc.journal,
+        };
+        const xpRes = applyVocationXp(nextState, recipe.vocation, 1);
+        nextState = xpRes.next;
+        saveRef.current = nextState;
+        setSave(nextState);
+
+        pushFloatingText('+1 XP', 'xp', -22);
+        pushFloatingText(`+${addedRes.added} ${outDef.name}`, 'loot', 22);
+
+        if (xpRes.generalLeveledUp) {
+          pushFloatingText(`Nível Geral ${nextState.generalLevel}! (+10 HP Máx)`, 'gold', 0);
+        }
+
+        for (const newItemId of disc.newlyDiscoveredItems) {
+          const dItem = ITEMS[newItemId];
+          pushDiscoveryToast(
+            `Novo Item: ${dItem.name}`,
+            disc.newlyRevealedRecipes.length > 0
+              ? `${disc.newlyRevealedRecipes.length} nova(s) receita(s) revelada(s)!`
+              : 'Registrado no Diário do Conhecimento (J).',
+            newItemId
+          );
+        }
+
+        if (justMastered) {
+          pushDiscoveryToast(
+            `Maestria: ${outDef.name}`,
+            recipe.masteryBonusText,
+            outDef.id
+          );
+        }
+
+        // Se 1x (Ativo), termina após 1 unidade; se Em Série (AFK), continua enquanto houver insumos
+        if (task.mode === 'active') {
+          setActiveTask(null);
+        } else if (canCraftRecipe(nextState.inventory, recipe)) {
+          setActiveTask((prev) => (prev ? { ...prev, elapsed: 0 } : null));
+        } else {
+          pushFloatingText('Série AFK concluída', 'gold', 0);
+          setActiveTask(null);
+        }
       }
 
-      if (justMastered) {
-        pushDiscoveryToast(
-          `Maestria: ${outDef.name}`,
-          recipe.masteryBonusText,
-          outDef.id
-        );
-      }
-
-      // Se 1x (Ativo), termina após 1 unidade; se Em Série (AFK), continua enquanto houver insumos
-      if (task.mode === 'active') {
-        setActiveTask(null);
-      } else if (canCraftRecipe(nextState.inventory, recipe)) {
-        setActiveTask((prev) => (prev ? { ...prev, elapsed: 0 } : null));
-      } else {
-        pushFloatingText('Série AFK concluída', 'gold', 0);
-        setActiveTask(null);
-      }
-
-    // --- Ciclo de Treino no Boneco ---
-    if (task.kind === 'train') {
+      // --- Ciclo de Treino no Boneco ---
+      if (task.kind === 'train') {
       const cur = saveRef.current;
       const famId = task.weaponFamilyId!;
       const famDef = WEAPON_FAMILIES.find((f) => f.id === famId);

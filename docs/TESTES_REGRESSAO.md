@@ -38,6 +38,8 @@ Antes de finalizar qualquer entrega ou commit, verifique todos os itens:
 - [ ] **XP de Treino:** +1 XP a cada 60s (Ativo) ou 120s (AFK) na família da arma equipada (ou Clavas & Cajados se desarmado), respeitando o seletor `1x (Real) | 30x (Teste)`, até atingir Lv 1.
 - [ ] **Consumo de Durabilidade:** Treinar consome 1 ponto de durabilidade da arma equipada por ciclo de XP; ferramentas (machado/picareta) não permitem treino.
 - [ ] **Persistência de Perícias de Armas:** Novas perícias salvas no `localStorage` com compatibilidade total com saves antigos (sem weaponFamilies).
+- [ ] **4 Armas Iniciais na Bancada Primitiva:** Lança Primitiva (Carpintaria), Adaga de Sílex (Ferraria/Trabalho Lítico), Funda de Fibra (Carpintaria) e Clava de Madeira (Carpintaria) aparecem visíveis na Bancada com seus materiais necessários, mesmo antes de o jogador coletá-los.
+- [ ] **Campo weaponFamily explícito:** Todas as 4 armas primitivas possuem o campo `weaponFamily` definido no catálogo, e a função `weaponFamilyForMainhand()` lê desse campo para garantir o ganho de XP correto no treino.
 
 ---
 
@@ -47,4 +49,6 @@ Registre abaixo todo bug encontrado e corrigido durante o desenvolvimento para e
 
 | Data | Bug Ocorrido | Causa Raiz | Regra de Prevenção |
 | :--- | :--- | :--- | :--- |
+| 30/11/2026 | Tarefas de treino no Boneco eram canceladas pelo bloco de crafting antes de executar o ganho de XP | O bloco de crafting em `completeOneCycle` não era guardado por `task.kind === 'craft'`, então tarefas `train` caíam no `RECIPES.find(recipeId === undefined)` e eram anuladas | Sempre guardar blocos de tipo de tarefa com `if (task.kind === '...')` explícito antes de acessar campos específicos do tipo |
+| 30/11/2026 | Função `weaponFamilyForMainhand()` usava lógica hardcoded que não reconhecia as 3 novas armas (Adaga de Sílex, Funda de Fibra, Clava de Madeira) | O mapeamento de item para família de arma não lia do campo `weaponFamily` do `ItemDef`, dependendo de comparações diretas de `itemId` | Adicionar campo `weaponFamily` à interface `ItemDef` e fazer `weaponFamilyForMainhand()` ler desse campo com fallback para `'clubs'` |
 | | | | |

@@ -527,5 +527,55 @@ export function drawMainhandLayer(
       px(ctx, 0, 0, hx + 2, hy - 17, 1, 3, PALETTE.stoneLight);
       px(ctx, 0, 0, hx + 1, hy - 13, 2, 2, PALETTE.rope);
     }
+    return;
+  }
+
+  if (item === 'flint_dagger') {
+    if (striking) {
+      // Golpe de punhal à frente
+      px(ctx, 0, 0, hx, hy, 8, 2, PALETTE.wood);
+      px(ctx, 0, 0, hx + 5, hy - 2, 4, 4, PALETTE.stone);
+      px(ctx, 0, 0, hx + 7, hy, 2, 2, PALETTE.stoneLight);
+      px(ctx, 0, 0, hx + 5, hy, 2, 2, PALETTE.rope);
+    } else {
+      // Adaga inclinada para baixo
+      px(ctx, 0, 0, hx + 1, hy - 6, 2, 8, PALETTE.wood);
+      px(ctx, 0, 0, hx + 3, hy - 8, 3, 3, PALETTE.stone);
+      px(ctx, 0, 0, hx + 5, hy - 7, 2, 2, PALETTE.stoneLight);
+      px(ctx, 0, 0, hx + 3, hy - 6, 2, 2, PALETTE.rope);
+    }
+    return;
+  }
+
+  if (item === 'fiber_sling') {
+    if (striking) {
+      // Funda em movimento (corda girando)
+      px(ctx, 0, 0, hx, hy, 2, 10, PALETTE.rope);
+      px(ctx, 0, 0, hx + 1, hy - 3, 3, 3, PALETTE.fiber);
+      px(ctx, 0, 0, hx + 3, hy - 2, 2, 2, PALETTE.fiberLight);
+    } else {
+      // Funda descansada
+      px(ctx, 0, 0, hx + 1, hy - 8, 2, 10, PALETTE.rope);
+      px(ctx, 0, 0, hx + 2, hy - 5, 3, 3, PALETTE.fiber);
+      px(ctx, 0, 0, hx + 4, hy - 4, 2, 2, PALETTE.fiberLight);
+    }
+    return;
+  }
+
+  if (item === 'wooden_club') {
+    if (striking) {
+      // Clava golpeando horizontal
+      px(ctx, 0, 0, hx, hy, 10, 2, PALETTE.wood);
+      px(ctx, 0, 0, hx + 7, hy - 2, 4, 4, PALETTE.wood);
+      px(ctx, 0, 0, hx + 9, hy, 3, 2, PALETTE.woodLight);
+      px(ctx, 0, 0, hx + 6, hy - 1, 2, 2, PALETTE.rope);
+    } else {
+      // Clava inclinada para baixo
+      px(ctx, 0, 0, hx + 1, hy - 8, 2, 10, PALETTE.wood);
+      px(ctx, 0, 0, hx + 3, hy - 6, 4, 4, PALETTE.wood);
+      px(ctx, 0, 0, hx + 6, hy - 5, 2, 2, PALETTE.woodLight);
+      px(ctx, 0, 0, hx + 2, hy - 7, 2, 2, PALETTE.rope);
+    }
+    return;
   }
 }
